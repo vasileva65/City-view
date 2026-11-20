@@ -13,3 +13,7 @@ Pilot city: Kazan.
 - SQLite
 
 ## Getting started
+1. Create a virtual environment: `python -m venv .venv`
+2. Install dependencies: `pip install -r requirements.txt`
+3. Create a `.env` file and set your bot token: `BOT_TOKEN=...`
+4. Run the bot: `python main.py`
