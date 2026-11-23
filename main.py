@@ -15,12 +15,38 @@ dp = Dispatcher()
 
 PAGE_SIZE = 5
 
+CATEGORIES = {
+    "parks": {
+        "name": "Парки",
+        "places": {
+            "gorky": "Парк Горького",
+            "chernoe": "Парк «Чёрное озеро»",
+        }
+    },
+
+    "squares": {
+        "name": "Скверы",
+        "places": {
+            "lyadskoy": "Лядской сад",
+        }
+    },
+
+    "embankments": {
+        "name": "Набережные",
+        "places": {
+            "kremlin": "Кремлёвская набережная",
+        }
+    }
+
+}
+
 PLACES = {
     "gorky": "Парк Горького",
     "chernoe": "Парк «Чёрное озеро»",
     "kremlin": "Кремлёвская набережная",
     "pobedy": "Парк Победы",
     "lyadskoy": "Лядской сад",
+    "tysyachyletiya": "Парк Тысячелетия",
 }
 
 RATING_QUESTION = (
@@ -29,10 +55,22 @@ RATING_QUESTION = (
 )
 
 
-def places_keyboard(page: int = 0):
+def categories_keyboard():
     builder = InlineKeyboardBuilder()
 
-    places = list(PLACES.items())
+    for category_key, category_info in CATEGORIES.items():
+        builder.button(
+            text=category_info["name"],
+            callback_data=f"category:{category_key}"
+        )
+
+    builder.adjust(1)
+    return builder.as_markup()
+
+def places_keyboard(category, page: int = 0):
+    builder = InlineKeyboardBuilder()
+
+    places = list(category["places"].items())
     
     start = page * PAGE_SIZE
     end = start + PAGE_SIZE
@@ -73,7 +111,25 @@ async def start(message: Message):
     await message.answer(
         "Здравствуйте! Я бот «Городской взгляд». "
         "Помогите оценить удобство общественных пространств города.",
-        reply_markup=places_keyboard(0)
+        reply_markup=categories_keyboard()
+    )
+
+@dp.callback_query(F.data.startswith("category:"))
+async def cathegory(callback: CallbackQuery):
+    key = callback.data.split(":")[1]
+    category = CATEGORIES.get(key)
+
+    if not category:
+        await callback.answer(
+            "Неизвестная категория. Попробуйте ещё раз.",
+            show_alert=True
+        )
+        return
+    
+    await callback.message.edit_text(
+        f"Вы выбрали категорию: {category['name']}\n"
+        "Теперь выберите место",
+        reply_markup=places_keyboard(category)
     )
 
 #switch the pages
@@ -82,7 +138,7 @@ async def places_page(callback: CallbackQuery):
     page = int(callback.data.split(":")[1])
 
     await callback.message.edit_reply_markup(
-        reply_markup=places_keyboard(page)
+        reply_markup=places_keyboard(category, page)
     )
 
     await callback.answer()
