@@ -13,7 +13,7 @@ TOKEN = os.getenv("BOT_TOKEN")
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-PAGE_SIZE = 5
+PAGE_SIZE = 2
 
 CATEGORIES = {
     "parks": {
@@ -21,6 +21,10 @@ CATEGORIES = {
         "places": {
             "gorky": "Парк Горького",
             "chernoe": "Парк «Чёрное озеро»",
+            "pobedy": "Парк Победы",
+            "millennium": "Парк Тысячелетия",
+            "uritsky": "Парк Урицкого",
+            "kyrlay": "Парк «Кырлай»",
         }
     },
 
@@ -28,6 +32,10 @@ CATEGORIES = {
         "name": "Скверы",
         "places": {
             "lyadskoy": "Лядской сад",
+            "tinchurin": "Сквер имени Карима Тинчурина",
+            "glory": "Сквер Славы",
+            "aksenov": "Сквер Аксенова",
+            "fuchs": "Сквер Фукса",
         }
     },
 
@@ -35,6 +43,10 @@ CATEGORIES = {
         "name": "Набережные",
         "places": {
             "kremlin": "Кремлёвская набережная",
+            "kazanka": "Набережная реки Казанки",
+            "kaban": "Набережная озера Кабан",
+            "old_tatar": "Набережная Старо-Татарской слободы",
+            "volga": "Волжская набережная",
         }
     }
 
@@ -67,9 +79,10 @@ def categories_keyboard():
     builder.adjust(1)
     return builder.as_markup()
 
-def places_keyboard(category, page: int = 0):
+def places_keyboard(category_key, page: int = 0):
     builder = InlineKeyboardBuilder()
 
+    category = CATEGORIES[category_key]
     places = list(category["places"].items())
     
     start = page * PAGE_SIZE
@@ -78,7 +91,7 @@ def places_keyboard(category, page: int = 0):
     for key, name in places[start:end]:
         builder.button(
             text=name,
-            callback_data=f"place:{key}"
+            callback_data=f"place:{category_key}:{key}"
         )
 
     builder.adjust(1)
@@ -90,7 +103,7 @@ def places_keyboard(category, page: int = 0):
             buttons.append(
                 InlineKeyboardButton(
                     text="⬅️ Назад",
-                    callback_data=f"places_page:{page - 1}"
+                    callback_data=f"places_page:{category_key}:{page - 1}"
                 )
             )
         
@@ -98,7 +111,7 @@ def places_keyboard(category, page: int = 0):
             buttons.append(
                 InlineKeyboardButton(
                     text="Далее ➡️",
-                    callback_data=f"places_page:{page + 1}"
+                    callback_data=f"places_page:{category_key}:{page + 1}"
                 )
             )
         
@@ -129,16 +142,17 @@ async def cathegory(callback: CallbackQuery):
     await callback.message.edit_text(
         f"Вы выбрали категорию: {category['name']}\n"
         "Теперь выберите место",
-        reply_markup=places_keyboard(category)
+        reply_markup=places_keyboard(key)
     )
 
 #switch the pages
 @dp.callback_query(F.data.startswith("places_page:"))
 async def places_page(callback: CallbackQuery):
-    page = int(callback.data.split(":")[1])
+    category_key, page = callback.data.split(":")[1:]
+    page = int(page)
 
     await callback.message.edit_reply_markup(
-        reply_markup=places_keyboard(category, page)
+        reply_markup=places_keyboard(category_key, page)
     )
 
     await callback.answer()
