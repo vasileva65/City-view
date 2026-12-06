@@ -160,8 +160,12 @@ async def places_page(callback: CallbackQuery):
 #choosing a place
 @dp.callback_query(F.data.startswith("place:"))
 async def place(callback: CallbackQuery):
-    key = callback.data.split(":")[1]
-    place = PLACES.get(key)
+    print("CALLBACK:",callback.data)
+    category_key = callback.data.split(":")[1]
+    key = callback.data.split(":")[2]
+    print("KEY:",key)
+    place = CATEGORIES.get(category_key)["places"].get(key)
+    print("PLACE:",place)
 
     if not place:
         await callback.answer(
