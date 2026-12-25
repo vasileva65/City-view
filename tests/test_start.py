@@ -4,19 +4,19 @@ from aiogram.exceptions import TelegramNetworkError
 from aiogram.methods import SendMessage
 
 import pytest
-import handlers
+import handlers.start as start
 
 @pytest.mark.asyncio
 async def test_start_without_categories(monkeypatch):
     # Mock CATEGORIES to be empty
-    monkeypatch.setattr(handlers, "CATEGORIES", {})
+    monkeypatch.setattr(start, "CATEGORIES", {})
 
     # Create a mock message object
     mock_message = SimpleNamespace()
     mock_message.answer = AsyncMock()
 
     # Call the start function
-    await handlers.start(mock_message)
+    await start.start(mock_message)
 
     # Assert that the answer method was called with the expected message
     mock_message.answer.assert_awaited_once_with(
@@ -31,7 +31,7 @@ async def test_start():
     mock_message.answer = AsyncMock()
 
     # Call the start function
-    await handlers.start(mock_message)
+    await start.start(mock_message)
 
     # Assert that the answer method was called with the expected message
     mock_message.answer.assert_awaited_once()
@@ -53,6 +53,6 @@ async def test_start_networkerror(caplog):
         message="Network error"
     )
 
-    await handlers.start(mock_message)
+    await start.start(mock_message)
 
     assert "Не удалось отправить приветствие." in caplog.text

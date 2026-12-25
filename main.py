@@ -2,7 +2,10 @@ import asyncio
 
 from aiogram import Bot, Dispatcher
 
-from handlers import router
+from handlers.start import router as start_router
+from handlers.categories import router as categories_router
+from handlers.places import router as places_router
+
 from config import TOKEN
 
 if not TOKEN:
@@ -11,7 +14,9 @@ if not TOKEN:
 bot = Bot(token=TOKEN)
 
 dp = Dispatcher()
-dp.include_router(router)
+dp.include_router(start_router)
+dp.include_router(categories_router)
+dp.include_router(places_router)
 
 
 async def main():
